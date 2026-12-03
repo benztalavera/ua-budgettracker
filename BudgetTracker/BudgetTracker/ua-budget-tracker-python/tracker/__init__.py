@@ -76,6 +76,15 @@ def create_app(test_config=None):
 
     app.register_blueprint(auth)
     app.register_blueprint(web)
+    from .smartbudget import smartbudget
+
+    app.register_blueprint(smartbudget)
+    @app.get("/service-worker.js")
+    def smartbudget_service_worker():
+        from flask import send_from_directory
+        return send_from_directory(app.static_folder, "service-worker.js", mimetype="application/javascript")
+
+
     from .commands import register_commands
 
     register_commands(app)
@@ -345,6 +354,7 @@ def web_menu(user):
                 ("Income", "/user/incomes"),
                 ("Expenses", "/user/expenses"),
                 ("Budgets", "/user/budgets"),
+                ("Smart Allowance", "/user/smartbudget"),
             ],
         ),
         (

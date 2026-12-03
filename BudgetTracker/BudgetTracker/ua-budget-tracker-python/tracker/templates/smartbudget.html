@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block head %}
+<style>
+.smart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.smart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.smart-card h2{font-size:20px}.smart-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.smart-form label{display:flex;flex-direction:column;gap:6px;font-weight:650}
+.smart-form input{padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);width:100%}
+.smart-status{border-left:5px solid var(--primary)}.smart-status.shortfall{border-left-color:#dc2626}.smart-status.tight{border-left-color:#d97706}.smart-status.covered{border-left-color:#15803d}
+.smart-note{font-size:13px;color:var(--muted)}.smart-number{font-size:29px;font-weight:800;margin:7px 0;overflow-wrap:anywhere}
+.smart-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding:11px 0}
+@media(max-width:640px){.smart-grid,.smart-form{grid-template-columns:1fr}.smart-card{padding:16px}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Academic-aware financial planning</div><h1>Allowance Survival Engine</h1><p>Can your money last through your remaining school days? Explore a realistic spending scenario.</p></div><a href="/user/dashboard" class="btn outline">← Dashboard</a></div>
+<div class="smart-grid">
+  <section class="smart-card" aria-labelledby="funds-heading"><h2 id="funds-heading">Recorded balance</h2><div class="smart-number">{{ money(s.balance) }}</div><p class="smart-note">Calculated from all recorded income minus recorded expenses. Correct missing transactions before forecasting.</p></section>
+  {% if prediction %}
+  <section class="smart-card smart-status {{ prediction.status }}" aria-labelledby="result-heading">
+    <h2 id="result-heading">{{ {'shortfall':'Shortfall risk','tight':'Limited funds','covered':'Expenses covered'}[prediction.status] }}</h2>
+    <div class="smart-number">{{ money(prediction.projected) }}</div>
+    <p>{{ prediction.advice }}</p>
+  </section>
+  {% else %}<section class="smart-card" role="alert"><h2>Fix input</h2><p>{{ error }}</p></section>{% endif %}
+</div>
+<section class="smart-card">
+<h2>Plan your remaining school days</h2>
+<p class="smart-note">Enter estimates for days *before your next allowance*. This preview does not save or change any transaction.</p>
+<form method="post" action="{{ url_for('smartbudget.planner') }}" class="smart-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Remaining school days<input type="number" name="days" required min="1" max="31" step="1" value="{{ values.days }}"></label>
+  <label>Transport per school day (₱)<input type="number" name="transport" required min="0" step="0.01" value="{{ values.transport }}"></label>
+  <label>Meals per school day (₱)<input type="number" name="meals" required min="0" step="0.01" value="{{ values.meals }}"></label>
+  <label>Upcoming projects / fees (₱)<input type="number" name="academic" required min="0" step="0.01" value="{{ values.academic }}"></label>
+  <label>What-if purchase (₱)<input type="number" name="purchase" required min="0" step="0.01" value="{{ values.purchase }}"></label>
+  <div style="display:flex;align-items:end"><button type="submit" class="btn full">Calculate my plan</button></div>
+</form>
+</section>
+{% if prediction %}<section class="smart-card"><h2>Projected essential school costs</h2>
+<div class="smart-row"><span>Transportation, {{ prediction.days }} school days</span><strong>{{ money(prediction.transport_total) }}</strong></div>
+<div class="smart-row"><span>Meals, {{ prediction.days }} school days</span><strong>{{ money(prediction.meals_total) }}</strong></div>
+<div class="smart-row"><span>School projects and fees</span><strong>{{ money(prediction.academic) }}</strong></div>
+<div class="smart-row"><span>Total essential expenses</span><strong>{{ money(prediction.essentials) }}</strong></div>
+<div class="smart-row"><span>Hypothetical extra purchase</span><strong>{{ money(prediction.proposed_purchase) }}</strong></div>
+<div class="smart-row"><span>Money after all projected costs</span><strong>{{ money(prediction.projected) }}</strong></div>
+<p class="smart-note">Rule-based estimate, not an AI prediction or guarantee. Actual spending, schedule changes and unrecorded expenses may affect the outcome. This tool does not notify school officials.</p>
+</section>{% endif %}
+{% endblock %}
