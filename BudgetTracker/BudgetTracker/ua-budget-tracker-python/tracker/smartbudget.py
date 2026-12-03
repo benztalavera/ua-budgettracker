@@ -5,6 +5,8 @@ from .services import snapshot
 from .smartbudget_engine import forecast
 
 smartbudget = Blueprint('smartbudget', __name__)
+from .academic import register_academic
+register_academic(smartbudget)
 
 @smartbudget.route('/user/smartbudget', methods=['GET', 'POST'])
 @login_required

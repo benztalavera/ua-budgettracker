@@ -221,6 +221,9 @@ def php_export(source_url):
             names = set(inspect(conn).get_table_names())
             for model in DATA_MODELS:
                 name = model.__tablename__
+                if name in ("academic_plans", "academic_expenses"):
+                    result[name] = []
+                    continue
                 if name not in names:
                     raise ValueError(
                         f"Legacy database is missing {name}. Apply PHP migrations on a copy first."

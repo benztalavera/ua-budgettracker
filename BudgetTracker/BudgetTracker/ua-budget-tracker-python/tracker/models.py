@@ -213,6 +213,26 @@ class Migration(db.Model):
     applied_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 
+class AcademicPlan(db.Model):
+    __tablename__ = 'academic_plans'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    weekdays = db.Column(db.String(7), nullable=False)
+    anchor = db.Column(db.Date, nullable=False)
+    interval = db.Column(db.Integer, nullable=False)
+    transport = db.Column(db.Numeric(14, 2), nullable=False)
+    meals = db.Column(db.Numeric(14, 2), nullable=False)
+    __table_args__ = (CheckConstraint('interval IN (1,7,14,30)'), CheckConstraint('transport >= 0 AND meals >= 0'))
+
+
+class AcademicExpense(Stamp, db.Model):
+    __tablename__ = 'academic_expenses'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = db.Column(db.String(150), nullable=False)
+    due = db.Column(db.Date, nullable=False)
+    amount = db.Column(db.Numeric(14, 2), nullable=False)
+    __table_args__ = (CheckConstraint('amount > 0'),)
+
+
 DATA_MODELS = [
     Setting,
     Theme,
@@ -227,4 +247,6 @@ DATA_MODELS = [
     Video,
     Advertisement,
     AuditLog,
+    AcademicPlan,
+    AcademicExpense,
 ]
